@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+  <p>Выбрано сессий: {{ count }}.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for id in selected_ids %}
+      <input type="hidden" name="{{ action_checkbox_name }}" value="{{ id }}">
+    {% endfor %}
+    <input type="hidden" name="action" value="export_xlsx">
+    <input type="hidden" name="select_across" value="{{ select_across }}">
+    <input type="hidden" name="export_confirm" value="1">
+    {{ form.as_p }}
+    <div class="submit-row">
+      <input type="submit" class="default" value="Скачать XLSX">
+      <a href="?{{ request.GET.urlencode }}">Отмена</a>
+    </div>
+  </form>
+{% endblock %}
