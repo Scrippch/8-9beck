@@ -13,6 +13,8 @@ docker compose exec web python manage.py createsuperuser
 
 Первая команда запускает Django и PostgreSQL. Django автоматически применяет миграции. Вторая команда предложит придумать имя и пароль администратора. Почту можно пропустить. VS Code нужен только для просмотра и редактирования кода.
 
+По умолчанию в Docker используется `DJANGO_DEBUG=0`. Контейнер собирает статические файлы при запуске, поэтому стили админки и браузерного API доступны и при выключенном режиме отладки.
+
 - [Админка](http://127.0.0.1:8000/admin/)
 - [Таблица лидеров](http://127.0.0.1:8000/api/leaderboard/)
 - [Регистрация игрока](http://127.0.0.1:8000/api/auth/register/)
@@ -27,11 +29,11 @@ docker compose exec web python manage.py createsuperuser
 | Метод | Путь | Назначение |
 |---|---|---|
 | POST | `/api/auth/register/` | Регистрация по `username` и `password` |
-| POST | `/api/auth/login/` | Получить JWT `access` и `refresh` |
+| POST | `/api/auth/login/` | Получить JWT `access`, `refresh` и объявление ежедневного задания в `daily_quest` |
 | POST | `/api/auth/refresh/` | Получить новый `access`, передав `refresh` |
 | GET | `/api/profiles/<username>/` | Имя, ссылка на аватар и описание игрока |
 | GET, PATCH | `/api/profile/me/` | Посмотреть или изменить свой аватар, описание и дату рождения |
-| PUT | `/api/saves/<uuid>/` | Создать или обновить сохранение своей игры |
+| PUT | `/api/saves/<uuid>/` | Сохранить игру. При завершении получить прогресс задания и поздравление, если цель достигнута |
 | GET | `/api/saves/latest/` | Загрузить собственное последнее сохранение |
 | GET | `/api/leaderboard/` | Получить рейтинг с фильтрами `difficulty`, `date_from`, `date_to` |
 | GET | `/api/achievements/` | Получить свои достижения |
@@ -41,9 +43,15 @@ docker compose exec web python manage.py createsuperuser
 
 Фронтенд создаёт UUID один раз на новую игру, например через `crypto.randomUUID()`, и использует тот же UUID при каждом сохранении этой игры. API проверяет типы и диапазоны значений. Очки передаёт браузерная игра, поэтому в этой учебной версии игрок может отправить собственное значение очков.
 
+### Ежедневное задание в игровом клиенте
+
+Тип задания меняется по календарю. В один день нужно набрать 1500 очков, в другой — завершить две игры, в третий — завершить игру на сложном уровне. День определяется по часовому поясу проекта. Логин и `GET /api/daily-quest/` возвращают текущие цель, прогресс и `message`. Клиент может сразу показать это сообщение игроку.
+
+В ответе на первое завершение каждой игры приходит обновлённый `daily_quest`. Если цель достигнута именно этой игрой, `daily_quest.just_completed` равен `true`, а `daily_quest.message` содержит поздравление. Повтор того же сохранения не выдаёт поздравление повторно. Игрок может в любой момент запросить текущий статус через `GET /api/daily-quest/`.
+
 ## Сценарий для защиты
 
-Вставьте блок в PowerShell. Он создаст нового игрока, сохранит незавершённую игру, загрузит её и отправит окончательный результат.
+Вставьте блок в PowerShell. Он создаст игрока, покажет объявление после входа, сохранит и загрузит незавершённую игру, затем выполнит сегодняшнее задание и покажет поздравление.
 
 ```powershell
 $api = 'http://127.0.0.1:8000/api'
@@ -51,6 +59,7 @@ $player = 'pilot-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
 $account = @{ username = $player; password = 'Planet-route-797!' } | ConvertTo-Json
 Invoke-RestMethod "$api/auth/register/" -Method Post -ContentType 'application/json' -Body $account
 $tokens = Invoke-RestMethod "$api/auth/login/" -Method Post -ContentType 'application/json' -Body $account
+$tokens.daily_quest.message
 $headers = @{ Authorization = "Bearer $($tokens.access)" }
 $run = [guid]::NewGuid()
 $save = @{
@@ -61,11 +70,21 @@ $save = @{
     time_played = 45
     is_completed = $false
 }
+if ($tokens.daily_quest.kind -eq 'hard_game') {
+    $save.difficulty = 'hard'
+}
 Invoke-RestMethod "$api/saves/$run/" -Method Put -Headers $headers -ContentType 'application/json' -Body ($save | ConvertTo-Json)
 Invoke-RestMethod "$api/saves/latest/" -Headers $headers
 $save.is_completed = $true
-Invoke-RestMethod "$api/saves/$run/" -Method Put -Headers $headers -ContentType 'application/json' -Body ($save | ConvertTo-Json)
-(Invoke-RestMethod "$api/leaderboard/?difficulty=normal").results
+$finished = Invoke-RestMethod "$api/saves/$run/" -Method Put -Headers $headers -ContentType 'application/json' -Body ($save | ConvertTo-Json)
+if ($tokens.daily_quest.kind -eq 'games') {
+    $finished.daily_quest | Format-List | Out-Host
+    $run = [guid]::NewGuid()
+    $finished = Invoke-RestMethod "$api/saves/$run/" -Method Put -Headers $headers -ContentType 'application/json' -Body ($save | ConvertTo-Json)
+}
+Write-Host $finished.daily_quest.message
+$finished.daily_quest | Format-List | Out-Host
+(Invoke-RestMethod "$api/leaderboard/?difficulty=$($save.difficulty)").results
 (Invoke-RestMethod "$api/achievements/" -Headers $headers).results
 Invoke-RestMethod "$api/daily-quest/" -Headers $headers
 ```
@@ -75,7 +94,7 @@ Invoke-RestMethod "$api/daily-quest/" -Headers $headers
 1. Django хранит хеш пароля. При регистрации создаются стандартный `User` и связанный с ним `UserProfile`. Все модели приложения наследуют даты создания и изменения от абстрактного `TimeStampedModel`.
 2. DRF проверяет JWT и переданные данные. Сервер берёт владельца сохранения из токена. `GameSession` хранит очки, уровень, длительность и состояние в JSON.
 3. При завершении игры в одной транзакции появляются результат в `Leaderboard` и достижение «Первая игра», если игрок его ещё не получил. Повтор того же запроса не добавляет новый результат. В БД хранится место на момент добавления в своей сложности. API пересчитывает места после применения фильтров. Равные очки дают одинаковое место.
-4. Ежедневная цель меняется по календарю между 1000, 1500 и 2000 очков. Сервер суммирует очки из завершённых игр за текущий день по часовому поясу проекта. Запросы к PostgreSQL идут через Django ORM, а Django Admin экранирует пользовательский текст.
+4. При входе игрок получает объявление о задании дня. При завершении игры сервер проверяет прогресс до и после записи результата. Если эта игра закрыла цель, в ответе сразу приходит поздравление. Запросы к PostgreSQL идут через Django ORM, а Django Admin экранирует пользовательский текст.
 
 В админке откройте **Игра → Игровые сессии**. Отметьте нужные строки, выберите **Выгрузить выбранные сессии в XLSX**, затем отметьте столбцы и скачайте файл. В разделе **Назначенные достижения** можно вручную выдать выбранное достижение. В **Профилях** можно отредактировать описание или ссылку на аватар. В разделе **Пользователи** доступны деактивация аккаунта и смена пароля по ссылке на странице редактирования.
 
@@ -87,4 +106,6 @@ docker compose exec web python manage.py makemigrations --check --dry-run
 git log --oneline
 ```
 
-Тесты запускаются на отдельной базе PostgreSQL. Они проверяют доступы, JWT и хеширование пароля, сохранения и повторную отправку результата, фильтры рейтинга, ежедневные задания, выгрузку XLSX, экранирование профиля в админке, ручное назначение достижений и смену пароля.
+Команда `python manage.py test` использует встроенный запуск тестов Django. Тесты лежат в папке [tests/](tests/), выполняются на отдельной базе PostgreSQL и не меняют данные игроков. Для запуска одной группы можно указать модуль, например `docker compose exec web python manage.py test tests.test_models`.
+
+[Чек-лист ручной проверки и отчёт о покрытии](TESTING.md).

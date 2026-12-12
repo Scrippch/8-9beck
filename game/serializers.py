@@ -5,15 +5,19 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import GameSession, Leaderboard, PlayerAchievement, UserProfile
+from .quests import daily_quest_for
 
 
 User = get_user_model()
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False)
+    password = serializers.CharField(
+        write_only=True, max_length=128, trim_whitespace=False, style={"input_type": "password"},
+    )
 
     class Meta:
         model = User
@@ -34,6 +38,13 @@ class RegisterSerializer(serializers.ModelSerializer):
             if User.objects.filter(username=validated_data["username"]).exists():
                 raise serializers.ValidationError({"username": "Имя пользователя уже занято."}) from error
             raise
+
+
+class GameLoginSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        data["daily_quest"] = daily_quest_for(self.user)
+        return data
 
 
 class PublicProfileSerializer(serializers.ModelSerializer):

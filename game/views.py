@@ -1,15 +1,17 @@
-from django.db.models import F, Sum, Window
+from django.db.models import F, Window
 from django.db.models.functions import Rank
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import GameSession, Leaderboard, PlayerAchievement, UserProfile
+from .quests import daily_quest_for
 from .serializers import (
+    GameLoginSerializer,
     GameSessionSerializer,
     LeaderboardFilterSerializer,
     LeaderboardSerializer,
@@ -25,6 +27,10 @@ class RegisterView(generics.CreateAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = RegisterSerializer
+
+
+class GameLoginView(TokenObtainPairView):
+    serializer_class = GameLoginSerializer
 
 
 class PublicProfileView(generics.RetrieveAPIView):
@@ -47,11 +53,14 @@ class SaveRunView(APIView):
         serializer = GameSessionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            session, created = save_run(request.user, run_id, serializer.validated_data)
+            session, created, quest = save_run(request.user, run_id, serializer.validated_data)
         except CompletedRunError:
             return Response({"detail": "Эта игра уже завершена."}, status=status.HTTP_409_CONFLICT)
+        data = GameSessionSerializer(session).data
+        if quest is not None:
+            data["daily_quest"] = quest
         return Response(
-            GameSessionSerializer(session).data,
+            data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
 
@@ -96,17 +105,4 @@ class AchievementsView(generics.ListAPIView):
 
 class DailyQuestView(APIView):
     def get(self, request):
-        today = timezone.localdate()
-        targets = (1000, 1500, 2000)
-        target = targets[today.toordinal() % len(targets)]
-        progress = Leaderboard.objects.filter(
-            session__user=request.user,
-            date_achieved__date=today,
-        ).aggregate(points=Sum("score", default=0))["points"]
-        return Response({
-            "date": today,
-            "description": f"Набери {target} очков в завершённых играх за день.",
-            "target": target,
-            "progress": progress,
-            "is_completed": progress >= target,
-        })
+        return Response(daily_quest_for(request.user))
