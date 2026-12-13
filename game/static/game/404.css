@@ -1,0 +1,118 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #23351f;
+  background: #f3f5e8;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 20%, #fff8df, transparent 70%);
+}
+
+.lost-page {
+  width: min(42rem, calc(100% - 2rem));
+  padding-block: 1.5rem;
+  text-align: center;
+}
+
+.lost-page h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 2rem);
+  line-height: 1.1;
+}
+
+.lost-page h1 span {
+  display: block;
+  margin-bottom: .35rem;
+  font-size: clamp(3rem, 10vw, 5rem);
+  font-weight: 850;
+  letter-spacing: -.06em;
+}
+
+.lost-page p {
+  margin: .65rem 0 1.25rem;
+}
+
+.dance-field {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.4rem;
+  box-shadow: 0 .65rem 1.8rem #45613726;
+}
+
+.leaderboard-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.85rem;
+  margin-top: .75rem;
+  padding-inline: 1.4rem;
+  border-radius: 2rem;
+  color: #fff;
+  background: #2f4d2e;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.leaderboard-link:hover {
+  background: #426840;
+}
+
+.leaderboard-link:focus-visible {
+  outline: 3px solid #a34a24;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .goat {
+    transform-origin: 264px 291px;
+    animation: goat-freeze 1.35s ease-in-out infinite;
+  }
+
+  .goat-kick-front {
+    transform-origin: 239px 173px;
+    animation: kick 1.35s ease-in-out infinite;
+  }
+
+  .goat-kick-back {
+    transform-origin: 261px 181px;
+    animation: kick 1.35s ease-in-out -.675s infinite reverse;
+  }
+
+  .goat-shadow {
+    transform-origin: 279px 295px;
+    animation: dance-shadow 1.35s ease-in-out infinite;
+  }
+
+  .dance-marks,
+  .leaderboard-arrow {
+    animation: dance-beat 1.35s ease-in-out infinite;
+  }
+}
+
+@keyframes goat-freeze {
+  0%, 100% { transform: rotate(-7deg); }
+  30% { transform: translateY(-7px) rotate(12deg); }
+  62% { transform: rotate(0); }
+}
+
+@keyframes kick {
+  0%, 100% { transform: rotate(-13deg); }
+  40% { transform: rotate(24deg); }
+  70% { transform: rotate(3deg); }
+}
+
+@keyframes dance-shadow {
+  0%, 100% { transform: scaleX(1); }
+  30% { transform: scaleX(.8); }
+}
+
+@keyframes dance-beat {
+  0%, 100% { opacity: .6; }
+  40%, 70% { opacity: 1; }
+}

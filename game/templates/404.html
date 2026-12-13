@@ -5,13 +5,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Страница не найдена</title>
-  <link rel="stylesheet" href="{% static 'rest_framework/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'game/404.css' %}">
 </head>
 <body>
-  <main class="container">
-    <h1>Страница не найдена</h1>
-    <p>Проверьте адрес или вернитесь к таблице лидеров.</p>
-    <a class="btn btn-primary" href="{% url 'leaderboard' %}">Таблица лидеров</a>
+  <main class="lost-page">
+    <h1><span>404</span>Страница не найдена</h1>
+    <p>Козёл знает путь обратно.</p>
+    <svg class="dance-field" viewBox="0 0 640 370" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="100%">
+          <stop stop-color="#b9e6f4"/>
+          <stop offset="1" stop-color="#fff1c3"/>
+        </linearGradient>
+        <linearGradient id="grass" x2="0" y2="100%">
+          <stop stop-color="#9fbd58"/>
+          <stop offset="1" stop-color="#cddb7a"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 0h640v370H0z" fill="url(#sky)"/>
+      <circle cx="502" cy="82" r="44" fill="#ffda76"/>
+      <g fill="#fffdf3" opacity=".85">
+        <path d="M58 91c0-11 13-16 21-12 5-15 28-17 35 0 11-2 23 3 23 12z"/>
+        <path d="M394 50c2-9 12-11 17-8 9-14 27-9 31 0 7 0 12 4 14 8z"/>
+      </g>
+      <path d="M0 194q96-110 206-32t225 6q104-71 209-3v205H0z" fill="#7fac78"/>
+      <path d="M0 214q140-58 335-15t305-2v173H0z" fill="url(#grass)"/>
+      <path d="M0 285q172-68 332-49t308 37M0 331q160-45 271-31m157 9q111-5 212 21" fill="none" stroke="#799e50" stroke-width="3" opacity=".38"/>
+      <g fill="none" stroke="#547c45" stroke-width="4" stroke-linecap="round">
+        <path d="m108 265-7-10m7 10 3-13m436 22-4-10m4 10 7-14m-501 51-6-13m6 13 3-15m527 12-4-9m4 9 8-11"/>
+      </g>
+      <g fill="#fff0a3">
+        <circle cx="89" cy="272" r="3"/><circle cx="115" cy="275" r="3"/>
+        <circle cx="531" cy="283" r="3"/><circle cx="562" cy="286" r="3"/>
+        <circle cx="61" cy="325" r="3"/><circle cx="592" cy="324" r="3"/>
+      </g>
+      <ellipse class="goat-shadow" cx="279" cy="295" rx="98" ry="15" fill="#456137" opacity=".25"/>
+      <g class="dance-marks" fill="none" stroke="#365835" stroke-width="4" stroke-linecap="round">
+        <path d="M149 147q-13-12-27-13m31 31-23-1m16 20-16 7m278-62 15-13m-10 26 21-5"/>
+      </g>
+      <g class="goat" stroke="#373229" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <g class="goat-kick-back">
+          <path d="M261 187q-22-9-24-24l39-62 18 11-25 56 13 12" fill="#c7ac85"/>
+          <path d="m276 101 5-12q5-6 11-1l10 10q5 5 0 11l-8 3z" fill="#373229"/>
+        </g>
+        <g class="goat-kick-front">
+          <path d="M242 186q-15 2-23-13l-48-54 15-15 51 51 22 12" fill="#f3e5c7"/>
+          <path d="m171 119-13-10q-6-5-1-12l7-7q5-3 10 1l12 13z" fill="#373229"/>
+        </g>
+        <path d="M288 211q-25 26-31 60l-3 16 24 2q-1-40 29-62z" fill="#e1cba5"/>
+        <path d="m254 283-8 9q-2 8 7 8h19q8-1 6-10l-2-7z" fill="#373229"/>
+        <path d="M236 178q-22-11-24-25-10 13-6 27l18 13" fill="#f3e5c7"/>
+        <path d="M236 167q34-6 64 16l30 19-4 30q-16 21-44 12-48-14-61-43-9-19 15-34z" fill="#f3e5c7"/>
+        <path d="M234 172q24-9 42 13l-13 25-35-16" fill="#b89570" stroke="none"/>
+        <path d="M307 211q24 14 47 21l35-8 4 18-39 14q-35-5-57-19" fill="#f3e5c7"/>
+        <path d="m388 224 13-6q7-2 9 5l3 9q1 7-6 9l-14 1z" fill="#373229"/>
+        <path d="M328 171q-15-19-9-43 8 16 25 25m13 4q-3-20 15-33-4 16 4 28" fill="#c69d6e"/>
+        <path d="M330 183q-18 6-32-7 12-15 29-14m53 7q19-16 35-5-6 16-28 18" fill="#d2a27d"/>
+        <path d="M323 178q12-25 39-23 23 1 32 28l10 14q4 13-13 16l-20 1-17 16-12-5 1-11q-28-1-20-36z" fill="#faeed1"/>
+        <path d="m343 217 10 13-12 17-4-19z" fill="#b89570"/>
+        <path d="M324 173q26-17 61-7l5 8q-28-4-63 7z" fill="#ce5941" stroke-width="3"/>
+        <circle cx="373" cy="185" r="4" fill="#373229" stroke="none"/>
+        <path d="m396 196-5 2m4 5q-7 7-14 2" fill="none" stroke-width="3"/>
+      </g>
+      <path class="leaderboard-arrow" d="M424 239q33 67-96 109m11-22-13 23 26 3" fill="none" stroke="#2f4d2e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <a class="leaderboard-link" href="{% url 'leaderboard' %}">Таблица лидеров</a>
   </main>
 </body>
 </html>
